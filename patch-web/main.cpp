@@ -47,7 +47,7 @@
 static const std::map<std::string, std::string> g_friendly_names = {
     {XML_PS4_PATH, "PS4"},
     {XML_PS5_PATH, "PS5"},
-    {XML_SYSTEM_PATH, "System"},
+    {XML_SYSTEM_PATH, "系统"},
 };
 
 #define SETTINGS_TAB "__settings__"
@@ -363,7 +363,7 @@ struct patch_web_context
     static std::string common_head(const char* title)
     {
         std::ostringstream o;
-        o << "<!DOCTYPE html><html lang='en'><head><meta charset=UTF-8>"
+        o << "<!DOCTYPE html><html lang='zh-CN'><head><meta charset=UTF-8>"
              "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
              "<title>"
           << title << "</title>"
@@ -381,8 +381,8 @@ struct patch_web_context
                       "--accent:#64b5f6;--accent2:#90a4ae;"
                       "}"
                       "body{background:var(--bg);color:var(--txt);"
-                      "font-family:'Roboto',sans-serif;font-size:14px}"
-                      "h1,h2,h3,h4,h5,h6{font-family:'Roboto',sans-serif;color:var(--txt)}"
+                      "font-family:'Roboto','Noto Sans CJK SC','Noto Sans CJK TC','Source Han Sans SC','PingFang SC',sans-serif;font-size:14px}"
+                      "h1,h2,h3,h4,h5,h6{font-family:'Roboto','Noto Sans CJK SC','Noto Sans CJK TC','Source Han Sans SC','PingFang SC',sans-serif;color:var(--txt)}"
                       "code,pre,.code-font{font-family:'Roboto Mono',monospace;font-size:13px}"
                       ".card{background:var(--surface);color:var(--txt)}"
                       ".chip{background:var(--surface3);color:var(--txt-dim)}"
@@ -495,7 +495,7 @@ struct patch_web_context
         const bool settings_active = (active_h == SETTINGS_TAB_h);
         o << "<li class='tab'><a href='/settings'"
           << (settings_active ? " class='active'" : "")
-          << ">&#9881; Settings</a></li>\n";
+          << ">&#9881; 设置</a></li>\n";
         o << "</ul>\n</div>\n</div>\n";
         return o.str();
     }
@@ -505,18 +505,18 @@ struct patch_web_context
         fs::path gsp = global_settings_path();
 
         std::ostringstream o;
-        o << common_head("Patch Manager - Settings");
-        o << "<h5 style='margin-bottom:8px'>Patch Manager</h5>\n";
+        o << common_head("补丁管理器 - 设置");
+        o << "<h5 style='margin-bottom:8px'>补丁管理器</h5>\n";
         o << build_tab_nav(all_dirs, SETTINGS_TAB);
 
-        o << "<h6 style='margin:16px 0 10px;color:var(--txt-dim)'>Settings</h6>\n";
+        o << "<h6 style='margin:16px 0 10px;color:var(--txt-dim)'>设置</h6>\n";
         o << "<p style='color:var(--txt-dim);font-size:12px;margin-bottom:14px'>"
-             "Stored in <code class='code-font'>"
+             "保存在 <code class='code-font'>"
           << he(gsp.string()) << "</code></p>\n";
 
         if (settings_registry.empty())
         {
-            o << "<p style='color:var(--txt-dim)'>No settings registered.</p>\n";
+            o << "<p style='color:var(--txt-dim)'>没有可用的设置项。</p>\n";
         }
         else
         {
@@ -535,10 +535,10 @@ struct patch_web_context
                      "<code class='code-font' style='font-size:11px'>"
                   << he(se.field) << "</code>"
                                      " &nbsp;["
-                  << (se.type == SettingType::Bool    ? "bool"
-                      : se.type == SettingType::Int   ? "int"
-                      : se.type == SettingType::Float ? "float"
-                                                      : "string")
+                  << (se.type == SettingType::Bool    ? "布尔"
+                      : se.type == SettingType::Int   ? "整数"
+                      : se.type == SettingType::Float ? "小数"
+                                                      : "文本")
                   << "]"
                      "</div>\n"
                   << "</div>\n"  // .setting-info
@@ -560,7 +560,7 @@ struct patch_web_context
                                                                                         "padding:0 8px;height:24px;line-height:24px;font-size:11px'"
                       << " href='/set_setting?field=" << he(se.field)
                       << "&amp;value=" << (on ? "0" : "1") << "&amp;ret=/settings'>"
-                      << (on ? "Disable" : "Enable") << "</a>\n"
+                      << (on ? "关闭" : "开启") << "</a>\n"
                       << "</div>\n";
                 }
                 else
@@ -574,7 +574,7 @@ struct patch_web_context
                       << " onkeydown=\"if(event.key==='Enter')saveSetting('" << he(se.field) << "',this.value,true)\">\n"
                       << "<button class='setting-save'"
                       << " onclick=\"saveSetting('" << he(se.field) << "',document.getElementById('" << he(input_id) << "').value,true)\">"
-                      << "Save</button>\n"
+                      << "保存</button>\n"
                       << "</div>\n";
                     // No-JS fallback
                     o << "<form class='nojs-toggle' method='GET' action='/set_setting'"
@@ -587,7 +587,7 @@ struct patch_web_context
                                                      "padding:4px 8px;font-size:13px;width:160px'"
                                                      " value='"
                       << he(cur_val) << "'>\n"
-                      << "<button type='submit' class='setting-save'>Save</button>\n"
+                      << "<button type='submit' class='setting-save'>保存</button>\n"
                       << "</form>\n";
                 }
 
@@ -678,18 +678,18 @@ struct patch_web_context
                   { return a.fname < b.fname; });
 
         std::ostringstream o;
-        o << common_head("Patch Manager");
-        o << "<h5 style='margin-bottom:8px'>Patch Manager</h5>\n";
+        o << common_head("补丁管理器");
+        o << "<h5 style='margin-bottom:8px'>补丁管理器</h5>\n";
         o << build_tab_nav(all_dirs, dirname);
 
         o << "<div class='search-wrap js-only' style='display:none'>"
-             "<input type='text' id='search' placeholder='Search title, title ID, app version...'"
+             "<input type='text' id='search' placeholder='搜索游戏名、TitleID、版本号…'"
              " oninput=\"filterRows(this.value)\">"
              "</div>\n";
 
         if (rows.empty())
         {
-            o << "<p style='color:var(--txt-dim)'>No XML files found.</p>\n";
+            o << "<p style='color:var(--txt-dim)'>没有找到 XML 补丁文件。</p>\n";
         }
         else
         {
@@ -700,7 +700,7 @@ struct patch_web_context
                   << he(r.titles) << " " << he(r.tid) << " " << he(r.appVers) << "'>\n"
                   << "<a href='/" << he(dirname) << "/" << r.route << "'>" << he(r.tid) << "</a>\n"
                   << "<span class='file-meta'>"
-                  << he(r.titles.empty() ? "(no title)" : r.titles)
+                  << he(r.titles.empty() ? "(无标题)" : r.titles)
                   << " &nbsp;|&nbsp; "
                   << he(r.appVers.empty() ? "-" : r.appVers)
                   << "</span>\n</div>\n";
@@ -742,10 +742,10 @@ struct patch_web_context
             groups[key].push_back(&e);
         }
 
-        std::string page_title = "Patch Manager - " + tid;
+        std::string page_title = "补丁管理器 - " + tid;
         std::ostringstream o;
         o << common_head(page_title.c_str());
-        o << "<h5 style='margin-bottom:8px'>Patch Manager</h5>\n";
+        o << "<h5 style='margin-bottom:8px'>补丁管理器</h5>\n";
         o << build_tab_nav(all_dirs, dirname);
 
         o << "<a class='back-link' href='/" << he(dirname) << "'>"
@@ -755,7 +755,7 @@ struct patch_web_context
 
         if (pf.entries.empty())
         {
-            o << "<p style='color:var(--txt-dim)'>No patches found.</p>\n";
+            o << "<p style='color:var(--txt-dim)'>没有找到补丁条目。</p>\n";
         }
 
         auto td_opt = [&](const char* val) -> bool
@@ -775,11 +775,11 @@ struct patch_web_context
             const auto& patches = groups.at(key);
 
             o << "<div class='section-header'>"
-              << he(title.empty() ? "(no title)" : title)
+              << he(title.empty() ? "(无标题)" : title)
               << " | <code class='code-font'>" << he(tid) << "</code>";
             if (!appVer.empty())
             {
-                o << " | App Ver: <code class='code-font'>" << he(appVer) << "</code>";
+                o << " | 游戏版本: <code class='code-font'>" << he(appVer) << "</code>";
             }
             o << "</div>\n";
 
@@ -805,7 +805,7 @@ struct patch_web_context
                                                                                     "padding:0 8px;height:24px;line-height:24px;font-size:11px;margin-right:8px'"
                   << " href='/toggle?hash=" << e.hash << "&amp;v=" << (on ? "0" : "1")
                   << "&amp;ret=/" << he(dirname) << "/" << he(fname) << "'>"
-                  << (on ? "Disable" : "Enable") << "</a>\n"
+                  << (on ? "关闭" : "开启") << "</a>\n"
                   << "<b>" << he(e.attr.name[0] ? e.attr.name : e.attr.title) << "</b>"
                   << " <small style='color:#666'><code class='code-font'>#" << e.hash << "</code></small>\n"
                   << "</div>\n";
@@ -821,18 +821,18 @@ struct patch_web_context
                 const bool has_imageBase = e.attr.ImageBase[0];
                 const bool has_any_meta = has_author || has_patchVer || has_appElf || has_imageBase;
 
-                o << "<details><summary>Details</summary>\n";
+                o << "<details><summary>详细信息</summary>\n";
 
                 if (has_any_meta)
                 {
                     o << "<table>\n<tr>";
                     if (has_author)
                     {
-                        o << "<th>Author</th>";
+                        o << "<th>作者</th>";
                     }
                     if (has_patchVer)
                     {
-                        o << "<th>PatchVer</th>";
+                        o << "<th>补丁版本</th>";
                     }
                     if (has_appElf)
                     {
@@ -869,18 +869,18 @@ struct patch_web_context
                         }
                     }
                     o << "<table style='margin-top:6px'>\n<tr>"
-                      << "<th>Type</th><th>Address</th><th>Value</th>";
+                      << "<th>类型</th><th>地址</th><th>数值</th>";
                     if (col_offset)
                     {
-                        o << "<th>Offset</th>";
+                        o << "<th>偏移</th>";
                     }
                     if (col_size)
                     {
-                        o << "<th>Size</th>";
+                        o << "<th>长度</th>";
                     }
                     if (col_target)
                     {
-                        o << "<th>Target</th>";
+                        o << "<th>目标</th>";
                     }
                     o << "</tr>\n";
                     for (const auto& l : e.lines)
@@ -1222,9 +1222,9 @@ struct patch_web_context
 
     void add_settings()
     {
-        add_setting("apply_patch_diagnostic", "Patch Diagnostic", "Enable verbose notification during patching process", SettingType::Bool, "0");
-        add_setting("apply_120hz_videoout", "Patch VideoOut for 120hz", "Patches libSceVideoOut for 120hz", SettingType::Bool, "0");
-        add_setting("pop_up_browser", "Pop Up Browser", "Automatically opens the browser when injecting the payload", SettingType::Bool, "1");
+        add_setting("apply_patch_diagnostic", "补丁诊断", "打补丁时输出详细通知", SettingType::Bool, "0");
+        add_setting("apply_120hz_videoout", "开启 120Hz 输出", "修改 libSceVideoOut 以支持 120Hz（部分补丁需要）", SettingType::Bool, "0");
+        add_setting("pop_up_browser", "自动打开浏览器", "注入负载后自动弹出浏览器界面", SettingType::Bool, "1");
     }
 
     void run(const std::string& root, int p)
